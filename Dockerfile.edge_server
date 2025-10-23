@@ -1,0 +1,30 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy source code
+COPY edge_server/ /app/edge_server/
+COPY requirements.txt* /app/
+
+# Install Python dependencies
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn \
+    pydantic \
+    pyyaml \
+    aiohttp
+
+# Create data directories
+RUN mkdir -p /data/storage /data/index /data/queue
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+# Run server
+CMD ["uvicorn", "edge_server:app", "--host", "0.0.0.0", "--port", "8080"]

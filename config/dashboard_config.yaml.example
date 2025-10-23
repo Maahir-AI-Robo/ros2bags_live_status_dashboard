@@ -1,0 +1,144 @@
+"""
+Example configuration file for PyQt5 Dashboard
+
+Location: ~/.ros2dashboard/config.yaml
+
+Copy this file to ~/.ros2dashboard/config.yaml and customize as needed.
+"""
+
+dashboard:
+  # Server connection settings
+  server_url: "http://localhost:8080"  # Edge server address
+  timeout_seconds: 10                  # API timeout
+  
+  # UI Settings
+  ui:
+    theme: "dark"                      # dark, light, solarized, high_contrast
+    window_width: 1600
+    window_height: 1000
+    remember_layout: true              # Save dock widget arrangement
+    auto_fullscreen: false
+    hide_splash_on_startup: false
+  
+  # Update intervals (milliseconds)
+  updates:
+    metrics_update_ms: 1000            # Chart update frequency
+    status_bar_update_ms: 2000         # Status bar refresh
+    health_check_ms: 5000              # Server health check
+  
+  # Chart configuration
+  charts:
+    max_points: 300                    # 5 minutes @ 1 Hz
+    auto_scale: true
+    show_grid: true
+    show_legend: true
+  
+  # Logging
+  logging:
+    level: "INFO"                      # DEBUG, INFO, WARNING, ERROR
+    file_path: "./dashboard_pyqt5/logs/dashboard.log"
+    max_file_size_mb: 10
+    backup_count: 5
+    log_history_lines: 5000
+  
+  # Features
+  features:
+    enable_camera_feed: true
+    enable_3d_pointcloud: false
+    enable_analytics: true
+    enable_plugins: true
+    enable_alerts: true
+    enable_export: true
+  
+  # Visualization
+  visualization:
+    frame_rate_fps: 10                 # Camera feed refresh rate
+    quality: "medium"                  # low, medium, high
+    show_metadata: true
+  
+  # Export settings
+  export:
+    default_format: "rosbag2"          # rosbag2, zip, parquet, hdf5, csv
+    default_path: "./exports"
+    compress: true
+  
+  # Analytics
+  analytics:
+    compute_latency: true
+    compute_jitter: true
+    compute_drop_rate: true
+    top_n_topics: 5                    # Top N slowest/largest topics
+  
+  # Plugin system
+  plugins:
+    enabled: true
+    plugin_dir: "./dashboard_pyqt5/plugins"
+    auto_load: true
+    
+    # Example plugin configuration
+    custom_plugins:
+      - name: "anomaly_detector"
+        enabled: false
+        config: {}
+      
+      - name: "performance_analyzer"
+        enabled: false
+        config: {}
+  
+  # Keyboard shortcuts
+  shortcuts:
+    start_recording: "Ctrl+R"
+    pause_recording: "Ctrl+P"
+    stop_recording: "Ctrl+S"
+    toggle_theme: "Ctrl+T"
+    focus_logs: "Ctrl+L"
+    find_filter: "Ctrl+F"
+    export_session: "Ctrl+E"
+    quit: "Ctrl+Q"
+  
+  # Alert settings
+  alerts:
+    enabled: true
+    sound_enabled: false
+    notification_enabled: true
+    
+    # Alert thresholds
+    thresholds:
+      cpu_percent: 80
+      memory_percent: 85
+      disk_percent: 90
+      buffer_occupancy_percent: 95
+      upload_retry_count: 5
+      network_timeout_seconds: 30
+  
+  # Window state (auto-saved)
+  window:
+    geometry: ~  # [x, y, width, height]
+    dock_state: ~
+    theme_at_startup: "dark"
+  
+  # Performance tuning
+  performance:
+    max_memory_mb: 500                 # Garbage collect if exceeded
+    enable_caching: true
+    cache_size_mb: 50
+    
+    # Update throttling
+    throttle_updates: true
+    throttle_interval_ms: 100
+  
+  # Debug settings
+  debug:
+    verbose: false
+    print_timing: false
+    print_api_calls: false
+    log_api_responses: false
+
+# Environment-specific overrides
+# development:
+#   server_url: "http://localhost:8080"
+# 
+# production:
+#   server_url: "https://recorder.example.com"
+#   timeout_seconds: 30
+#   theme: "light"

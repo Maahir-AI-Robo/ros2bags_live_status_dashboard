@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  recorder:
+    build:
+      context: .
+      dockerfile: Dockerfile.recorder
+    container_name: ros2-recorder
+    network_mode: host
+    volumes:
+      - ./data/recordings:/data/recordings
+      - ./config/recorder_config.yaml:/app/config/recorder_config.yaml:ro
+    environment:
+      - ROS_DOMAIN_ID=0
+      - RECORDER_ENCRYPTION_KEY=${RECORDER_ENCRYPTION_KEY:-}
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    depends_on:
+      - edge_server
+
+  edge_server:
+    build:
+      context: .
+      dockerfile: Dockerfile.edge_server
+    container_name: ros2-edge-server
+    ports:
+      - "8080:8080"
+      - "8765:8765"
+      - "9091:9091"
+    volumes:
+      - ./data/storage:/data/storage
+      - ./data/index:/data/index
+      - ./data/queue:/data/queue
+      - ./config/edge_server_config.yaml:/app/config/edge_server_config.yaml:ro
+    environment:
+      - CLOUD_AUTH_TOKEN=${CLOUD_AUTH_TOKEN:-}
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: ros2-dashboard
+    ports:
+      - "3000:80"
+    environment:
+      - REACT_APP_BACKEND_URL=http://localhost:8080
+      - REACT_APP_WS_URL=ws://localhost:8765
+    restart: unless-stopped
+    depends_on:
+      - edge_server
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ros2-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ros2-grafana
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus_data:
+  grafana_data:

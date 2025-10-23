@@ -1,0 +1,46 @@
+# Edge Server Configuration
+
+edge_server:
+  # Server settings
+  server:
+    host: "0.0.0.0"
+    http_port: 8080
+    ws_port: 8765
+    max_connections: 100
+    request_timeout_seconds: 300
+  
+  # Storage
+  storage:
+    data_path: "/data/storage"
+    index_db_path: "/data/index/index.db"
+    
+    # Retention policy
+    retention_policy:
+      local_max_age_days: 30
+      auto_cleanup: true
+      cleanup_interval_hours: 24
+  
+  # Upload queue
+  queue:
+    db_path: "/data/queue/queue.db"
+    max_retry_attempts: 10
+    retry_backoff_base_seconds: 60
+    retry_backoff_max_seconds: 3600
+    concurrent_uploads: 3
+    chunk_size_mb: 10
+  
+  # Cloud sync
+  cloud:
+    enabled: true
+    endpoint: "https://cloud.example.com"
+    verify_ssl: true
+    timeout_seconds: 300
+    max_upload_rate_mbps: 100  # 0 = unlimited
+  
+  # Monitoring
+  telemetry:
+    metrics_port: 9091
+    metrics_path: "/metrics"
+    log_level: "INFO"
+    structured_logs: true
+    audit_log_path: "/data/audit.log"

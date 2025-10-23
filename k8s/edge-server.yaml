@@ -1,0 +1,101 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-server
+  namespace: ros2-recorder
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: websocket
+    port: 8765
+    targetPort: 8765
+  - name: metrics
+    port: 9091
+    targetPort: 9091
+  selector:
+    app: edge-server
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: edge-storage
+  namespace: ros2-recorder
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 500Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-server
+  namespace: ros2-recorder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edge-server
+  template:
+    metadata:
+      labels:
+        app: edge-server
+    spec:
+      containers:
+      - name: edge-server
+        image: ros2-edge-server:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        - name: websocket
+          containerPort: 8765
+        - name: metrics
+          containerPort: 9091
+        env:
+        - name: CLOUD_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: cloud-secrets
+              key: auth-token
+              optional: true
+        volumeMounts:
+        - name: storage
+          mountPath: /data/storage
+        - name: index
+          mountPath: /data/index
+        - name: queue
+          mountPath: /data/queue
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2000m"
+          limits:
+            memory: "8Gi"
+            cpu: "4000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+      volumes:
+      - name: storage
+        persistentVolumeClaim:
+          claimName: edge-storage
+      - name: index
+        emptyDir: {}
+      - name: queue
+        emptyDir: {}

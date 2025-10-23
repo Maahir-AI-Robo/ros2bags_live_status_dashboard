@@ -1,0 +1,37 @@
+FROM ubuntu:22.04
+
+# Install ROS2 and dependencies
+RUN apt-get update && apt-get install -y \
+    python3-pip \
+    python3-dev \
+    curl \
+    git \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install ROS2 (Humble)
+RUN apt-get update && apt-get install -y \
+    ros-humble-ros-core \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy source code
+COPY recorder/ /app/recorder/
+COPY requirements.txt* /app/
+
+# Install Python dependencies
+RUN pip install --no-cache-dir \
+    pyyaml \
+    zstandard \
+    cryptography
+
+# Create data directories
+RUN mkdir -p /data/recordings/logs
+
+# Set environment
+ENV PYTHONUNBUFFERED=1
+ENV ROS_DOMAIN_ID=0
+
+# Run recorder
+CMD ["python3", "-m", "recorder.main"]

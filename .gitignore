@@ -1,0 +1,94 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+venv/
+venv_dashboard/
+env/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Test Coverage
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Qt/PyQT
+*.qrc
+*.ui
+
+# Temporary Files
+tmp/
+temp/
+*.tmp
+*.bak
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Build Artifacts
+*.so
+*.o
+*.a
+
+# Environment
+.env
+.env.local
+
+# Data Files (large recordings)
+data/
+recordings/
+segments/
+*.bag
+*.bag2
+
+# Cache
+.cache/
+*.cache
+
+# Compiled
+*.pyc
+*.pyo
+*.pyd
+
+# Qt Platform Plugin
+cv2/qt/
+
+# Application specific
+dashboard_pyqt5/logs/*.log
+demo_dashboard/logs/*.log
+recorder/logs/*.log
+.qodo/

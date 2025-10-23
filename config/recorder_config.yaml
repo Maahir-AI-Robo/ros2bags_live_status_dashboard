@@ -1,0 +1,84 @@
+# ROS2 Recorder Configuration
+
+recorder:
+  # Topic discovery and selection
+  discovery:
+    mode: "auto"  # "auto" | "manual" | "category"
+    
+    auto_config:
+      # Exclude system topics
+      exclude_patterns:
+        - "/rosout"
+        - "/parameter_events"
+        - "/diagnostics"
+      
+      # Include specific patterns (empty means all non-excluded)
+      include_patterns: []
+      
+      # Priority topics (recorded first if resource constrained)
+      priority_topics: []
+      
+      # Maximum topics to record
+      max_topics: 50
+  
+  # QoS settings
+  qos:
+    default:
+      reliability: "BEST_EFFORT"
+      durability: "VOLATILE"
+      history: "KEEP_LAST"
+      depth: 10
+    
+    # Per-topic overrides
+    overrides: {}
+    
+  # Buffering
+  buffering:
+    # Per-topic buffer size
+    per_topic_max_size_mb: 100
+    
+    # Global buffer limit
+    global_max_size_mb: 2048
+    
+    # Flush interval
+    flush_interval_seconds: 30
+    
+    # Timestamp alignment tolerance
+    alignment_window_ms: 100
+    
+    # Buffer occupancy alert threshold
+    alert_threshold_percent: 80
+  
+  # Storage
+  storage:
+    # Local storage path
+    local_path: "/data/recordings"
+    
+    # Segment size limits
+    segment_max_size_mb: 50
+    segment_max_duration_seconds: 60
+    
+    # Compression
+    compression: "zstd"  # "none" | "zstd" | "lz4"
+    compression_level: 3
+    
+    # Encryption
+    encryption_enabled: false
+    encryption_algorithm: "AES-256-GCM"
+    key_source: "env"  # "env" | "file"
+    key_env_var: "RECORDER_ENCRYPTION_KEY"
+  
+  # Session management
+  session:
+    auto_start: false
+    session_name_template: "session_{timestamp}"
+    resume_on_restart: true
+  
+  # Monitoring
+  telemetry:
+    metrics_port: 9090
+    metrics_path: "/metrics"
+    event_bus_uri: "ws://localhost:8765/recorder/events"
+    log_level: "INFO"
+    structured_logs: true
+    log_file: "/data/recordings/logs/recorder.log"
